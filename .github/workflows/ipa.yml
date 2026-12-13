@@ -278,10 +278,6 @@ jobs:
         if: ${{ inputs.gonerino }}
         run: git clone --quiet --depth=1 https://github.com/castdrian/Gonerino.git
 
-      - name: Clone youtube-native-share
-        if: ${{ inputs.ytshare }}
-        run: git clone --quiet --depth=1 https://github.com/jkhsjdhjs/youtube-native-share.git
-
       - name: Clone VolumeBoostYT
         if: ${{ inputs.volboost }}
         run: git clone --quiet --depth=1 https://github.com/VasirakCalgux/VolumeBoostYT.git
@@ -374,13 +370,11 @@ jobs:
           make clean package DEBUG=0 FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
           mv packages/*.deb ${{ github.workspace }}/gonerino.deb
 
-      - name: Build youtube-native-share
+      - name: Download prebuilt youtube-native-share
         if: ${{ inputs.ytshare }}
-        run: |
-          cd youtube-native-share
-          git clone --quiet --depth=1 https://github.com/protocolbuffers/protobuf.git
-          make clean package DEBUG=0 FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless ARCHS=arm64
-          mv packages/*.deb ${{ github.workspace }}/ytnativeshare.deb
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download --repo jkhsjdhjs/youtube-native-share --pattern '*_iphoneos-arm64.deb' --output ${{ github.workspace }}/ytnativeshare.deb
 
       - name: Build VolumeBoostYT
         if: ${{ inputs.volboost }}
